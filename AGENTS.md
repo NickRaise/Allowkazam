@@ -44,7 +44,7 @@ A small developer platform in front of an existing API. Customers register an up
 - Forwarding uses `undici.request` directly (not `fetch`, not `@fastify/reply-from`): full control of DNS + IP pinning, no automatic decompression or header changes.
 - ESM everywhere: `"type": "module"`, TS `module`/`moduleResolution` = `NodeNext`; relative imports need the `.js` extension (`./config.js`).
 - Package names: `@gw/gateway`, `@gw/dashboard`, `@gw/shared`, `@gw/config`, `@gw/dummy-upstream`. Exactly one Zod version in the repo.
-- Apps: `apps/gateway`, `apps/dashboard`, `apps/dummy-upstream` (test upstream reused by manual tests, automated tests, k6). Ports: gateway 3000, dashboard 3001, dummy upstream 4000.
+- Apps: `apps/gateway`, `apps/dashboard`, `apps/dummy-upstream` (test upstream reused by manual tests, automated tests, k6). Ports: gateway 3001 (3000 is used by `apps/web`), dummy upstream 4000; choose the dashboard port when that app is created (the guide's 3001 now clashes with the gateway).
 - `.env` lives in `apps/gateway/` (with `.env.example`). Dashboard uses `apps/dashboard/.env.local` (`GATEWAY_URL`).
 - IDs are UUIDs (`@default(uuid())`). Passwords hashed with argon2id.
 - Redis key cache TTL: 5 min for valid keys, 30 s for unknown keys. Revocation deletes the cache entry.

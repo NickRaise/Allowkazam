@@ -7,9 +7,10 @@ A developer API gateway: a proxy that sits in front of an existing API and manag
 Built so far:
 
 - Turborepo + pnpm monorepo.
-- `apps/gateway`: minimal Fastify server (hello-world route only).
+- `apps/gateway`: minimal Fastify server (hello-world route only) on port 3001 (`apps/web` uses 3000).
+- Config loader (`apps/gateway/src/config.ts`): the one place that reads environment variables. Validates them with Zod at startup, prints every bad variable and exits with code 1 if any are invalid, and exports one typed `config` object. The validation logic lives in `load-config.ts` so it can be unit tested.
 - ESLint in `@gw/gateway` and `@gw/shared`, using the shared `@repo/eslint-config/base` (lints `.js` and `.ts`).
-- Vitest in `@gw/gateway` and `@gw/shared`. Shared has one placeholder test; the gateway has none yet.
+- Vitest in `@gw/gateway` and `@gw/shared`. Tests: config loader (gateway) and a placeholder (shared).
 - `packages/shared` (`@gw/shared`): shared package, compiled with `tsc` to `dist/` and linked into the gateway as a `workspace:*` dependency. Currently exports only a placeholder constant; `zod` is installed for future schemas.
 
 ## Repo layout
@@ -21,6 +22,18 @@ Built so far:
 | `packages/shared` | `@gw/shared` | Shared code; consumed from its built `dist/` |
 | `packages/eslint-config` | `@repo/eslint-config` | ESLint configs |
 | `packages/typescript-config` | `@repo/typescript-config` | Base tsconfigs |
+
+## Environment variables
+
+Copy `apps/gateway/.env.example` to `apps/gateway/.env` (gitignored). The dev script loads it with Node's `--env-file`; in production the host provides real variables.
+
+| Variable | Default | Notes |
+| --- | --- | --- |
+| `NODE_ENV` | `development` | `development`, `test` or `production` |
+| `PORT` | `3001` | Gateway port |
+| `LOG_LEVEL` | `info` | `fatal`, `error`, `warn`, `info`, `debug`, `trace` or `silent` |
+| `DATABASE_URL` | required | Postgres connection URL |
+| `REDIS_URL` | required | Redis connection URL |
 
 ## Getting started
 
