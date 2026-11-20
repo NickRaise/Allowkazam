@@ -7,6 +7,7 @@ A developer API gateway: a proxy that sits in front of an existing API and manag
 Built so far:
 
 - Turborepo + pnpm monorepo.
+- Local databases via Docker Compose (`infra/docker-compose.yml`): Postgres 16 and Redis 7, both with healthchecks, bound to `127.0.0.1` only. Postgres data persists in the `pgdata` volume.
 - `apps/gateway`: minimal Fastify server (hello-world route only) on port 3001 (`apps/web` uses 3000).
 - Config loader (`apps/gateway/src/config.ts`): the one place that reads environment variables. Validates them with Zod at startup, prints every bad variable and exits with code 1 if any are invalid, and exports one typed `config` object. The validation logic lives in `load-config.ts` so it can be unit tested.
 - ESLint in `@gw/gateway` and `@gw/shared`, using the shared `@repo/eslint-config/base` (lints `.js` and `.ts`).
@@ -37,10 +38,12 @@ Copy `apps/gateway/.env.example` to `apps/gateway/.env` (gitignored). The dev sc
 
 ## Getting started
 
-Requires Node 22+ and pnpm.
+Requires Node 22+, pnpm and Docker.
 
 ```sh
 pnpm install
+pnpm db:up                            # start Postgres + Redis, waits until healthy
+pnpm db:down                          # stop them (Postgres data is kept)
 pnpm turbo run build                  # builds @gw/shared first, then the gateway
 pnpm turbo run build --filter=@gw/gateway # one app (its dependencies build first)
 pnpm --filter @gw/gateway dev             # run the gateway with tsx watch

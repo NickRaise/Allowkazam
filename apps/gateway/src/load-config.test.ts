@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ConfigError, loadConfig } from "./load-config.js";
 
 const valid = {
-  DATABASE_URL: "postgresql://gateway:gateway@localhost:5432/gateway",
+  DATABASE_URL: "postgresql://gateway_user:gateway_pass@localhost:5432/gateway_db",
   REDIS_URL: "redis://localhost:6379",
 };
 
