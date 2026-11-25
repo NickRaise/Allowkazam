@@ -8,10 +8,13 @@ Built so far:
 
 - Turborepo + pnpm monorepo.
 - Local databases via Docker Compose (`infra/docker-compose.yml`): Postgres 16 and Redis 7, both with healthchecks, bound to `127.0.0.1` only. Postgres data persists in the `pgdata` volume.
-- `apps/gateway`: minimal Fastify server (hello-world route only) on port 3001 (`apps/web` uses 3000).
+- `apps/gateway`: minimal Fastify server (hello-world route only) on port 3001 (`apps/web` uses 3000). It is split into two files:
+  - `src/app.ts` exports `buildApp(config)`, which creates and configures the Fastify instance without listening on a port. Tests use it with `app.inject()`.
+  - `src/server.ts` is the entry point: it loads the config, calls `buildApp` and listens on `PORT`.
+- Gateway dependencies installed for upcoming work, not yet used: `ioredis`, `@prisma/client` and (dev) `prisma`, `pino-pretty`. `prisma` and `@prisma/client` are pinned to the same version (7.10.1). Their install scripts are allowed in `pnpm-workspace.yaml` (`allowBuilds`).
 - Config loader (`apps/gateway/src/config.ts`): the one place that reads environment variables. Validates them with Zod at startup, prints every bad variable and exits with code 1 if any are invalid, and exports one typed `config` object. The validation logic lives in `load-config.ts` so it can be unit tested.
 - ESLint in `@gw/gateway` and `@gw/shared`, using the shared `@repo/eslint-config/base` (lints `.js` and `.ts`).
-- Vitest in `@gw/gateway` and `@gw/shared`. Tests: config loader (gateway) and a placeholder (shared).
+- Vitest in `@gw/gateway` and `@gw/shared`. Tests: config loader and `buildApp` via `inject()` (gateway), and a placeholder (shared).
 - `packages/shared` (`@gw/shared`): shared package, compiled with `tsc` to `dist/` and linked into the gateway as a `workspace:*` dependency. Currently exports only a placeholder constant; `zod` is installed for future schemas.
 
 ## Repo layout
